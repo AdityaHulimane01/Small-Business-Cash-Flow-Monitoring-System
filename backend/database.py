@@ -7,7 +7,7 @@ load_dotenv()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "postgresql://postgres:Aditya%408421981105@db.wpstsgjdearynkxvnnsd.supabase.co:5432/postgres"
+    "postgresql://postgres.wpstsgjdearynkxvnnsd:Aditya%408421981105@aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres"
 )
 
 # Ensure SQLAlchemy uses psycopg2 driver if standard postgresql:// scheme is passed
