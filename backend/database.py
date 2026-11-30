@@ -10,6 +10,10 @@ DATABASE_URL = os.getenv(
     "postgresql://postgres:Aditya%408421981105@db.wpstsgjdearynkxvnnsd.supabase.co:5432/postgres"
 )
 
+# Ensure SQLAlchemy uses psycopg2 driver if standard postgresql:// scheme is passed
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+
 # Configure engine with connection pooling and keepalive for cloud postgres
 if DATABASE_URL.startswith("postgresql"):
     engine = create_engine(
