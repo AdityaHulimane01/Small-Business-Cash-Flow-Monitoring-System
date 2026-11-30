@@ -239,7 +239,7 @@ def run_full_etl(db: Session, data_dir: str = None) -> Dict[str, Any]:
                                 old_status=old_status,
                                 new_status=inv.status,
                                 amount_change=amt,
-                                details=f"Received cash payment of ${amt:,.2f} via {method} (Ref: {ref_no}). Remaining balance: ${(inv.total_amount - inv.paid_amount):,.2f}."
+                                details=f"Received cash payment of ₹{amt:,.2f} via {method} (Ref: {ref_no}). Remaining balance: ₹{(inv.total_amount - inv.paid_amount):,.2f}."
                             )
                             db.add(audit)
 

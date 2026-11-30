@@ -129,7 +129,7 @@ export default function BillsView() {
 
   const formatCurrency = (val) => {
     const num = Number(val) || 0;
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(num);
   };
 
   return (
@@ -291,7 +291,7 @@ export default function BillsView() {
 
             <form onSubmit={handlePaySubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">Disbursement Amount ($ USD)</label>
+                <label className="block text-slate-400 mb-1">Disbursement Amount (₹ INR)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -383,7 +383,7 @@ export default function BillsView() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1">Amount ($ USD)</label>
+                  <label className="block text-slate-400 mb-1">Amount (₹ INR)</label>
                   <input
                     type="number"
                     step="0.01"

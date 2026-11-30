@@ -93,7 +93,7 @@ def create_invoice(payload: InvoiceCreate, db: Session = Depends(get_db)):
         action_by="USER_API",
         new_status=inv.status,
         amount_change=inv.total_amount,
-        details=f"Invoice #{inv.invoice_number} created for customer '{party.name}' with amount ${inv.total_amount:,.2f}."
+        details=f"Invoice #{inv.invoice_number} created for customer '{party.name}' with amount ₹{inv.total_amount:,.2f}."
     )
     db.add(audit)
 
@@ -145,7 +145,7 @@ def update_invoice(invoice_id: int, payload: InvoiceUpdate, db: Session = Depend
         old_status=old_status,
         new_status=inv.status,
         amount_change=(inv.total_amount - old_amount),
-        details=f"Invoice #{inv.invoice_number} modified. Amount changed from ${old_amount} to ${inv.total_amount}."
+        details=f"Invoice #{inv.invoice_number} modified. Amount changed from ₹{old_amount} to ₹{inv.total_amount}."
     )
     db.add(audit)
     db.commit()
@@ -211,7 +211,7 @@ def record_invoice_payment(
         old_status=old_status,
         new_status=inv.status,
         amount_change=amt,
-        details=f"Payment of ${amt:,.2f} recorded via {payload.payment_method}. Remaining balance: ${(inv.total_amount - inv.paid_amount):,.2f}."
+        details=f"Payment of ₹{amt:,.2f} recorded via {payload.payment_method}. Remaining balance: ₹{(inv.total_amount - inv.paid_amount):,.2f}."
     )
     db.add(audit)
 

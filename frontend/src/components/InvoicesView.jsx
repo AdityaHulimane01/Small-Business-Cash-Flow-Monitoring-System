@@ -134,7 +134,7 @@ export default function InvoicesView({ onSelectAuditInvoice }) {
 
   const formatCurrency = (val) => {
     const num = Number(val) || 0;
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(num);
   };
 
   const getStatusBadge = (status, isDuplicate) => {
@@ -336,7 +336,7 @@ export default function InvoicesView({ onSelectAuditInvoice }) {
 
             <form onSubmit={handleRecordPaymentSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">Payment Amount ($ USD)</label>
+                <label className="block text-slate-400 mb-1">Payment Amount (₹ INR)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -460,7 +460,7 @@ export default function InvoicesView({ onSelectAuditInvoice }) {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Total Amount ($ USD)</label>
+                <label className="block text-slate-400 mb-1">Total Amount (₹ INR)</label>
                 <input
                   type="number"
                   step="0.01"
