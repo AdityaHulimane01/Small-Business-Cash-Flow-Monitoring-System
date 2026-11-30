@@ -1,0 +1,64 @@
+transaction_type,reference_doc,party_name,amount,payment_date,payment_method,reference_no,notes
+INFLOW,INV-2024-1001,Nexus Healthcare,2605.82,2026-11-18,CREDIT_CARD,TXN-IN-810219,Partial installment payment
+INFLOW,INV-2024-1002,Global Logistics,10960.11,2026-11-05,CHECK,TXN-IN-525800,Full customer settlement
+INFLOW,INV-2024-1003,Horizon Dynamics,1283.83,2026-08-31,CHECK,TXN-IN-400850,Full customer settlement
+INFLOW,INV-2024-1004,ACME Corporation,9067.56,2026-10-18,ACH,TXN-IN-736130,Full customer settlement
+INFLOW,INV-2024-1005,Horizon Dynamic,8288.45,2026-07-18,CREDIT_CARD,TXN-IN-808446,Full customer settlement
+INFLOW,INV-2024-1006,Global Logistic LLC,11898.73,2026-07-20,STRIPE,TXN-IN-790855,Full customer settlement
+INFLOW,INV-2024-1007,ACME Corporation,4642.94,2026-08-14,ACH,TXN-IN-451470,Full customer settlement
+INFLOW,INV-2024-1008,GL Logistics,6036.01,2026-10-30,STRIPE,TXN-IN-805477,Full customer settlement
+INFLOW,INV-2024-1009,Apex Technology,11867.3,2026-07-28,STRIPE,TXN-IN-254511,Full customer settlement
+INFLOW,INV-2024-1010,Nexus Healthcare Inc,9802.31,2026-07-09,ACH,TXN-IN-991014,Partial installment payment
+INFLOW,INV-2024-1011,Starlight Retailers,12171.37,2026-07-11,ACH,TXN-IN-303880,Full customer settlement
+INFLOW,INV-2024-1012,Horizon Dyn.,10467.41,2026-08-14,STRIPE,TXN-IN-254739,Full customer settlement
+INFLOW,INV-2024-1013,ACME Corporation,12525.09,2026-09-07,BANK_TRANSFER,TXN-IN-916232,Full customer settlement
+INFLOW,INV-2024-1014,Vanguard Industrial Supplies,7039.05,2026-10-08,ACH,TXN-IN-587115,Full customer settlement
+INFLOW,INV-2024-1015,Vanguard Industrial,5699.45,2026-10-13,BANK_TRANSFER,TXN-IN-578634,Full customer settlement
+INFLOW,INV-2024-1016,Nexus Health,9164.64,2026-06-25,ACH,TXN-IN-686075,Full customer settlement
+INFLOW,INV-2024-1017,Global Logistics,6029.57,2026-11-17,CREDIT_CARD,TXN-IN-742412,Full customer settlement
+INFLOW,INV-2024-1018,Nexus Health Care,3976.51,2026-11-01,ACH,TXN-IN-567574,Full customer settlement
+INFLOW,INV-2024-1019,Acme Inc.,1753.47,2026-08-30,CREDIT_CARD,TXN-IN-571932,Full customer settlement
+INFLOW,INV-2024-1020,Horizon Dyn.,7664.51,2026-10-30,CHECK,TXN-IN-903013,Full customer settlement
+INFLOW,INV-2024-1021,Nexus Healthcare Inc,2755.95,2026-11-17,STRIPE,TXN-IN-387936,Full customer settlement
+INFLOW,INV-2024-1022,Nexus Health,5429.4,2026-08-19,CHECK,TXN-IN-452161,Partial installment payment
+INFLOW,INV-2024-1023,Star Light Retailers,7805.03,2026-11-04,BANK_TRANSFER,TXN-IN-245095,Full customer settlement
+INFLOW,INV-2024-1024,Acme Corp,9414.64,2026-11-01,STRIPE,TXN-IN-840734,Full customer settlement
+INFLOW,INV-2024-1025,Vanguard Ind. Supplies,795.11,2026-08-31,ACH,TXN-IN-588557,Partial installment payment
+INFLOW,INV-2024-1026,Starlight Ret.,8930.81,2026-08-30,CREDIT_CARD,TXN-IN-907189,Partial installment payment
+INFLOW,INV-2024-1027,Vanguard Industrial Supplies,12927.36,2026-11-28,BANK_TRANSFER,TXN-IN-998348,Full customer settlement
+INFLOW,INV-2024-1028,Vanguard Industrial,2372.69,2026-08-21,BANK_TRANSFER,TXN-IN-468845,Full customer settlement
+INFLOW,INV-2024-1029,Starlight Retail,13869.59,2026-09-03,CREDIT_CARD,TXN-IN-664365,Full customer settlement
+INFLOW,INV-2024-1030,Nexus Health,7779.85,2026-09-22,STRIPE,TXN-IN-611945,Full customer settlement
+INFLOW,INV-2024-1031,Acme Inc.,9162.44,2026-07-08,CREDIT_CARD,TXN-IN-130434,Full customer settlement
+INFLOW,INV-2024-1032,GL Logistics,13865.27,2026-11-03,CREDIT_CARD,TXN-IN-859359,Full customer settlement
+INFLOW,INV-2024-1033,Horizon Dynamics,7519.47,2026-07-11,STRIPE,TXN-IN-752483,Full customer settlement
+INFLOW,INV-2024-1034,Acme Inc.,750.79,2026-11-10,ACH,TXN-IN-795205,Partial installment payment
+INFLOW,INV-2024-1035,Horizon Dynamics,3528.19,2026-10-30,CREDIT_CARD,TXN-IN-290556,Partial installment payment
+OUTFLOW,BILL-2024-501,OfficeDepot Express,1200.76,2026-08-07,CHECK,TXN-OUT-321941,Vendor bill settlement
+OUTFLOW,BILL-2024-502,Velocity Freight Services,1830.06,2026-11-16,CREDIT_CARD,TXN-OUT-391773,Vendor bill settlement
+OUTFLOW,BILL-2024-503,Prime Packaging Materials,1814.66,2026-10-02,CREDIT_CARD,TXN-OUT-364525,Vendor bill settlement
+OUTFLOW,BILL-2024-504,Prime Packaging,2095.84,2026-09-23,BANK_TRANSFER,TXN-OUT-885408,Deposit payment
+OUTFLOW,BILL-2024-505,Velocity Cargo,1023.53,2026-08-27,CHECK,TXN-OUT-335113,Deposit payment
+OUTFLOW,BILL-2024-506,TechCloud Hosting,380.65,2026-10-17,BANK_TRANSFER,TXN-OUT-890870,Deposit payment
+OUTFLOW,BILL-2024-507,Velocity Cargo,9139.17,2026-10-17,STRIPE,TXN-OUT-979995,Vendor bill settlement
+OUTFLOW,BILL-2024-508,OfficeDepot Express,6511.96,2026-06-27,STRIPE,TXN-OUT-232352,Vendor bill settlement
+OUTFLOW,BILL-2024-509,Prime Packaging Materials,5626.06,2026-08-02,ACH,TXN-OUT-328552,Vendor bill settlement
+OUTFLOW,BILL-2024-510,Velocity Freight Services,5669.79,2026-09-08,CHECK,TXN-OUT-275939,Vendor bill settlement
+OUTFLOW,BILL-2024-511,Metro Electric Co.,6888.96,2026-11-11,BANK_TRANSFER,TXN-OUT-915573,Vendor bill settlement
+OUTFLOW,BILL-2024-512,Metro Power Co,6238.61,2026-11-02,BANK_TRANSFER,TXN-OUT-706794,Vendor bill settlement
+OUTFLOW,BILL-2024-513,Metro Electric & Power,6014.67,2026-11-23,ACH,TXN-OUT-810250,Vendor bill settlement
+OUTFLOW,BILL-2024-514,TechCloud Hosting,4954.14,2026-09-07,CREDIT_CARD,TXN-OUT-849747,Vendor bill settlement
+OUTFLOW,BILL-2024-515,Metro Electric & Power,1460.94,2026-10-06,STRIPE,TXN-OUT-206851,Deposit payment
+OUTFLOW,BILL-2024-516,Velocity Cargo,9351.45,2026-10-23,ACH,TXN-OUT-944657,Vendor bill settlement
+OUTFLOW,BILL-2024-517,Velocity Freight Services,8872.16,2026-07-14,ACH,TXN-OUT-920652,Vendor bill settlement
+OUTFLOW,BILL-2024-518,Office Depot,7130.23,2026-10-29,CREDIT_CARD,TXN-OUT-793655,Vendor bill settlement
+OUTFLOW,BILL-2024-519,Metro Electric Co.,3451.01,2026-07-17,CHECK,TXN-OUT-113266,Deposit payment
+OUTFLOW,BILL-2024-520,Downtown Commercial Properties,4794.49,2026-11-12,CREDIT_CARD,TXN-OUT-210665,Vendor bill settlement
+OUTFLOW,BILL-2024-521,TechCloud Inc,332.62,2026-10-13,CREDIT_CARD,TXN-OUT-841666,Vendor bill settlement
+OUTFLOW,BILL-2024-522,Downtown Realty LLC,4364.89,2026-10-24,ACH,TXN-OUT-782054,Vendor bill settlement
+OUTFLOW,BILL-2024-523,Prime Pack LLC,992.24,2026-11-25,ACH,TXN-OUT-912270,Vendor bill settlement
+OUTFLOW,BILL-2024-524,OfficeDepot Express,5383.23,2026-09-22,ACH,TXN-OUT-381433,Vendor bill settlement
+OUTFLOW,BILL-2024-525,OfficeDepot Express,8570.63,2026-09-28,BANK_TRANSFER,TXN-OUT-392477,Vendor bill settlement
+OUTFLOW,BILL-2024-526,Metro Power,1245.7,2026-11-18,CREDIT_CARD,TXN-OUT-697530,Vendor bill settlement
+OUTFLOW,BILL-2024-527,Prime Pack LLC,8254.37,2026-11-25,CHECK,TXN-OUT-130094,Vendor bill settlement
+OUTFLOW,BILL-2024-528,Prime Packaging Materials,8805.28,2026-11-11,STRIPE,TXN-OUT-611233,Vendor bill settlement

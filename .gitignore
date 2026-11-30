@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+venv/
+
+# Node / React
+node_modules/
+dist/
+.DS_Store
+
+# Logs
+*.log
