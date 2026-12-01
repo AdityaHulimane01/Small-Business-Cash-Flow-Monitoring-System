@@ -162,3 +162,64 @@ class MonthlyCashflowItem(BaseModel):
     inflow: Decimal
     outflow: Decimal
     net: Decimal
+
+class CumulativeCashflowItem(BaseModel):
+    month: str
+    inflow: Decimal
+    outflow: Decimal
+    net: Decimal
+    cumulative_inflow: Decimal
+    cumulative_outflow: Decimal
+    cumulative_net: Decimal
+
+class ExpenseCategoryItem(BaseModel):
+    category: str
+    total_amount: Decimal
+    paid_amount: Decimal
+    unpaid_amount: Decimal
+    bill_count: int
+
+class PaymentMethodItem(BaseModel):
+    method: str
+    inflow_amount: Decimal
+    outflow_amount: Decimal
+    total_amount: Decimal
+    tx_count: int
+
+class PartyExposureItem(BaseModel):
+    party_id: int
+    party_name: str
+    total_amount: Decimal
+    paid_amount: Decimal
+    balance_due: Decimal
+    doc_count: int
+    overdue_count: int
+
+class TopPartiesOut(BaseModel):
+    customers: List[PartyExposureItem]
+    vendors: List[PartyExposureItem]
+
+class RiskMatrixItem(BaseModel):
+    invoice_id: int
+    invoice_number: str
+    customer_name: str
+    days_overdue: int
+    balance_due: Decimal
+    total_amount: Decimal
+    aging_bucket: str
+
+class ResolutionMethodItem(BaseModel):
+    method: str
+    count: int
+    avg_confidence: float
+
+class ConfidenceBucketItem(BaseModel):
+    range_label: str
+    count: int
+
+class PipelineQualityOut(BaseModel):
+    total_parties: int
+    total_aliases: int
+    duplicates_caught: int
+    resolution_breakdown: List[ResolutionMethodItem]
+    confidence_histogram: List[ConfidenceBucketItem]

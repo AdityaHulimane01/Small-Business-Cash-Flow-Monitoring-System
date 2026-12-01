@@ -28,6 +28,12 @@ export const api = {
   getArAging: () => fetchJson('/api/analytics/ar-aging'),
   getApAging: () => fetchJson('/api/analytics/ap-aging'),
   getMonthlyCashflow: () => fetchJson('/api/analytics/monthly-cashflow'),
+  getCumulativeCashflow: () => fetchJson('/api/analytics/cumulative-cashflow'),
+  getExpenseCategories: () => fetchJson('/api/analytics/expense-categories'),
+  getPaymentMethods: () => fetchJson('/api/analytics/payment-methods'),
+  getTopParties: (limit = 8) => fetchJson(`/api/analytics/top-parties?limit=${limit}`),
+  getArRiskMatrix: () => fetchJson('/api/analytics/ar-risk-matrix'),
+  getPipelineQuality: () => fetchJson('/api/analytics/pipeline-quality'),
 
   // Invoices (Receivables)
   getInvoices: (params = {}) => {

@@ -14,14 +14,23 @@ DATABASE_URL = os.getenv(
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
-# Configure engine with connection pooling and keepalive for cloud postgres
+# Configure engine with connection pooling, recycle, and TCP keepalives so Supabase stays connected
 if DATABASE_URL.startswith("postgresql"):
     engine = create_engine(
         DATABASE_URL,
         pool_pre_ping=True,
-        pool_size=10,
-        max_overflow=20,
-        connect_args={"sslmode": "require"}
+        pool_recycle=240,
+        pool_timeout=30,
+        pool_size=5,
+        max_overflow=10,
+        connect_args={
+            "sslmode": "require",
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 5,
+            "connect_timeout": 10,
+        },
     )
 else:
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
