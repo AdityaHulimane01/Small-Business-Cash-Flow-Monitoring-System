@@ -7,11 +7,11 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from database import engine, get_db
-from routers import analytics, invoices, bills, parties, audit, pipeline
+from routers import analytics
 
 app = FastAPI(
-    title="Small Business Cash-Flow & Receivables API",
-    description="Data Engineering and Visualization backend featuring PostgreSQL connectivity, entity deduplication, cashflow analytics, and invoice audit trails.",
+    title="Small Business Cash-Flow Analytics Dashboard API",
+    description="Data Engineering and Visualization backend featuring Supabase PostgreSQL analytics views, window functions, and cashflow telemetry.",
     version="1.0.0"
 )
 
@@ -24,13 +24,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register API Routers
+# Register Analytics Router
 app.include_router(analytics.router)
-app.include_router(invoices.router)
-app.include_router(bills.router)
-app.include_router(parties.router)
-app.include_router(audit.router)
-app.include_router(pipeline.router)
 
 @app.get("/api/health")
 def health_check(db: Session = Depends(get_db)):
