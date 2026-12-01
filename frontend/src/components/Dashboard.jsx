@@ -11,6 +11,10 @@ import {
   PieChart as PieIcon,
   Users,
   CreditCard,
+  History,
+  Search,
+  GitMerge,
+  FileWarning,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -66,6 +70,12 @@ export default function Dashboard({ refreshTrigger = 0 }) {
   const [topParties, setTopParties] = useState({ customers: [], vendors: [] });
   const [riskMatrix, setRiskMatrix] = useState([]);
   const [pipelineQuality, setPipelineQuality] = useState(null);
+  const [auditData, setAuditData] = useState({ total_events: 0, event_summary: [], logs: [] });
+  const [overdueData, setOverdueData] = useState({ overdue_receivables: [], overdue_payables: [] });
+  const [entityMappings, setEntityMappings] = useState([]);
+  const [watchlistTab, setWatchlistTab] = useState('ar');
+  const [auditEventFilter, setAuditEventFilter] = useState('ALL');
+  const [auditSearch, setAuditSearch] = useState('');
   const [partyMode, setPartyMode] = useState('customers');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -89,6 +99,9 @@ export default function Dashboard({ refreshTrigger = 0 }) {
         tpRes,
         rmRes,
         pqRes,
+        audRes,
+        ovRes,
+        mapRes,
       ] = await Promise.all([
         api.getSummary(),
         api.getArAging(),
@@ -100,6 +113,9 @@ export default function Dashboard({ refreshTrigger = 0 }) {
         api.getTopParties(7),
         api.getArRiskMatrix(),
         api.getPipelineQuality(),
+        api.getAuditTrail({ limit: 80 }),
+        api.getOverdueItems(),
+        api.getEntityMappings(),
       ]);
 
       setSummary(sumRes);
@@ -175,6 +191,9 @@ export default function Dashboard({ refreshTrigger = 0 }) {
         }))
       );
       setPipelineQuality(pqRes);
+      setAuditData(audRes || { total_events: 0, event_summary: [], logs: [] });
+      setOverdueData(ovRes || { overdue_receivables: [], overdue_payables: [] });
+      setEntityMappings(mapRes || []);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
       setError(err.message || 'Unable to connect to analytics backend.');
@@ -219,6 +238,25 @@ export default function Dashboard({ refreshTrigger = 0 }) {
 
   const totalCategorySpend = expenseCategories.reduce((acc, cur) => acc + cur.total_amount, 0);
   const activePartyData = partyMode === 'customers' ? topParties.customers : topParties.vendors;
+
+  const filteredAuditLogs = (auditData?.logs || []).filter((log) => {
+    const matchesEvent = auditEventFilter === 'ALL' || log.event_type === auditEventFilter;
+    const q = auditSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      (log.invoice_number || '').toLowerCase().includes(q) ||
+      (log.customer_name || '').toLowerCase().includes(q) ||
+      (log.details || '').toLowerCase().includes(q);
+    return matchesEvent && matchesQuery;
+  });
+
+  const AUDIT_BADGE = {
+    CREATED: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+    PAYMENT_APPLIED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    DUPLICATE_FLAGGED: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+    STATUS_CHANGED: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+    UPDATED: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+  };
 
   if (loading) {
     return (
@@ -739,6 +777,315 @@ export default function Dashboard({ refreshTrigger = 0 }) {
                 <Bar dataKey="count" name="Mapped Aliases" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 6: Overdue Receivables, Overdue Payables & Normalized Entity References */}
+      <div className="bg-slate-800/50 border border-slate-800 rounded-2xl p-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+              Actionable Risk & Entity Normalization Ledger
+            </span>
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <FileWarning className="w-4 h-4 text-amber-400" />
+              <span>Overdue Receivables, Overdue Payables & Normalized Entity Mappings</span>
+            </h3>
+            <p className="text-xs text-slate-400">
+              Drill-down records from PostgreSQL analytical views and RapidFuzz canonical entity resolution
+            </p>
+          </div>
+          <div className="inline-flex flex-wrap rounded-xl bg-slate-900 p-1 border border-slate-700 self-start">
+            <button
+              onClick={() => setWatchlistTab('ar')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                watchlistTab === 'ar' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Overdue Receivables ({overdueData?.overdue_receivables?.length || 0})
+            </button>
+            <button
+              onClick={() => setWatchlistTab('ap')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                watchlistTab === 'ap' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Overdue Payables ({overdueData?.overdue_payables?.length || 0})
+            </button>
+            <button
+              onClick={() => setWatchlistTab('entities')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                watchlistTab === 'entities' ? 'bg-purple-500 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Normalized Entities ({entityMappings.length})
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-slate-800">
+          {watchlistTab === 'ar' && (
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-900/90 text-slate-400 sticky top-0 uppercase text-[10px]">
+                <tr>
+                  <th className="py-3 px-4">Invoice #</th>
+                  <th className="py-3 px-4">Canonical Customer</th>
+                  <th className="py-3 px-4">Due Date</th>
+                  <th className="py-3 px-4 text-right">Total</th>
+                  <th className="py-3 px-4 text-right">Balance Due</th>
+                  <th className="py-3 px-4 text-right">Days Overdue</th>
+                  <th className="py-3 px-4">Aging Bucket</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {(overdueData?.overdue_receivables || []).map((row) => (
+                  <tr key={row.invoice_id} className="hover:bg-slate-800/40">
+                    <td className="py-2.5 px-4 font-mono font-semibold text-white">{row.invoice_number}</td>
+                    <td className="py-2.5 px-4 text-slate-200">{row.customer_name}</td>
+                    <td className="py-2.5 px-4 text-slate-400">{row.due_date}</td>
+                    <td className="py-2.5 px-4 text-right text-slate-300">{formatCurrency(row.total_amount)}</td>
+                    <td className="py-2.5 px-4 text-right font-bold text-amber-400">{formatCurrency(row.balance_due)}</td>
+                    <td className="py-2.5 px-4 text-right font-semibold text-rose-400">{row.days_overdue}d</td>
+                    <td className="py-2.5 px-4">
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: `${AGING_COLORS[row.aging_bucket] || '#f59e0b'}22`,
+                          color: AGING_COLORS[row.aging_bucket] || '#f59e0b',
+                        }}
+                      >
+                        {row.aging_bucket}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {(overdueData?.overdue_receivables || []).length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="py-6 text-center text-slate-500">No overdue receivables found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
+
+          {watchlistTab === 'ap' && (
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-900/90 text-slate-400 sticky top-0 uppercase text-[10px]">
+                <tr>
+                  <th className="py-3 px-4">Bill #</th>
+                  <th className="py-3 px-4">Canonical Vendor</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Due Date</th>
+                  <th className="py-3 px-4 text-right">Balance Due</th>
+                  <th className="py-3 px-4 text-right">Days Overdue</th>
+                  <th className="py-3 px-4">Aging Bucket</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {(overdueData?.overdue_payables || []).map((row) => (
+                  <tr key={row.bill_id} className="hover:bg-slate-800/40">
+                    <td className="py-2.5 px-4 font-mono font-semibold text-white">{row.bill_number}</td>
+                    <td className="py-2.5 px-4 text-slate-200">{row.vendor_name}</td>
+                    <td className="py-2.5 px-4">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-medium">
+                        {row.category}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4 text-slate-400">{row.due_date}</td>
+                    <td className="py-2.5 px-4 text-right font-bold text-rose-400">{formatCurrency(row.balance_due)}</td>
+                    <td className="py-2.5 px-4 text-right font-semibold text-rose-400">{row.days_overdue}d</td>
+                    <td className="py-2.5 px-4">
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: `${AGING_COLORS[row.aging_bucket] || '#f43f5e'}22`,
+                          color: AGING_COLORS[row.aging_bucket] || '#f43f5e',
+                        }}
+                      >
+                        {row.aging_bucket}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {(overdueData?.overdue_payables || []).length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="py-6 text-center text-slate-500">No overdue payables found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
+
+          {watchlistTab === 'entities' && (
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-900/90 text-slate-400 sticky top-0 uppercase text-[10px]">
+                <tr>
+                  <th className="py-3 px-4">Raw Spreadsheet Name</th>
+                  <th className="py-3 px-4">Normalized Canonical Entity</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Match Method</th>
+                  <th className="py-3 px-4 text-right">Confidence</th>
+                  <th className="py-3 px-4">Source File</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {entityMappings.map((m) => (
+                  <tr key={m.id} className="hover:bg-slate-800/40">
+                    <td className="py-2.5 px-4 font-mono text-slate-300">{m.raw_name}</td>
+                    <td className="py-2.5 px-4 font-semibold text-emerald-400 flex items-center gap-1.5">
+                      <GitMerge className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <span>{m.canonical_name}</span>
+                    </td>
+                    <td className="py-2.5 px-4 text-slate-400">{m.entity_type}</td>
+                    <td className="py-2.5 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          m.match_method === 'FUZZY'
+                            ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                            : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        }`}
+                      >
+                        {m.match_method}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-semibold text-white">{m.confidence_score}%</td>
+                    <td className="py-2.5 px-4 text-slate-400 font-mono text-[11px]">{m.source_file || 'spreadsheet'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
+      {/* SECTION 7: Invoice-Level Audit Trail & Event Telemetry */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Audit Event Breakdown BarChart */}
+        <div className="bg-slate-800/50 border border-slate-800 rounded-2xl p-6">
+          <div className="mb-4">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Audit Telemetry • Bar Chart</span>
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <History className="w-4 h-4 text-sky-400" />
+              <span>Audit Events Breakdown</span>
+            </h3>
+            <p className="text-xs text-slate-400">
+              {auditData?.total_events || 0} immutable invoice-level events logged in PostgreSQL
+            </p>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={auditData?.event_summary || []} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+                <XAxis dataKey="event_type" stroke="#94a3b8" fontSize={10} tickLine={false} />
+                <YAxis stroke="#94a3b8" fontSize={11} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px' }}
+                  formatter={(val) => [`${val} events`, 'Count']}
+                />
+                <Bar dataKey="count" name="Audit Events" radius={[6, 6, 0, 0]}>
+                  {(auditData?.event_summary || []).map((entry, idx) => (
+                    <Cell
+                      key={`aud-${idx}`}
+                      fill={
+                        entry.event_type === 'PAYMENT_APPLIED'
+                          ? '#10b981'
+                          : entry.event_type === 'DUPLICATE_FLAGGED'
+                          ? '#f43f5e'
+                          : '#38bdf8'
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Searchable Invoice-Level Audit Trail Table */}
+        <div className="lg:col-span-2 bg-slate-800/50 border border-slate-800 rounded-2xl p-6 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Governance & Traceability</span>
+              <h3 className="text-base font-bold text-white">Invoice-Level Audit Trail</h3>
+              <p className="text-xs text-slate-400">
+                Tracks invoice ingestion, fuzzy customer mapping, duplicate detection & payment applications
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={auditSearch}
+                  onChange={(e) => setAuditSearch(e.target.value)}
+                  placeholder="Filter INV# or customer..."
+                  className="pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-44"
+                />
+              </div>
+              <select
+                value={auditEventFilter}
+                onChange={(e) => setAuditEventFilter(e.target.value)}
+                className="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              >
+                <option value="ALL">All Events</option>
+                <option value="CREATED">CREATED</option>
+                <option value="PAYMENT_APPLIED">PAYMENT_APPLIED</option>
+                <option value="DUPLICATE_FLAGGED">DUPLICATE_FLAGGED</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto max-h-64 overflow-y-auto rounded-xl border border-slate-800 flex-1">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-900/90 text-slate-400 sticky top-0 uppercase text-[10px]">
+                <tr>
+                  <th className="py-2.5 px-3">Invoice #</th>
+                  <th className="py-2.5 px-3">Customer</th>
+                  <th className="py-2.5 px-3">Event</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3 text-right">Amount</th>
+                  <th className="py-2.5 px-3">Audit Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {filteredAuditLogs.slice(0, 40).map((log) => (
+                  <tr key={log.id} className="hover:bg-slate-800/40">
+                    <td className="py-2 px-3 font-mono font-semibold text-white whitespace-nowrap">
+                      {log.invoice_number}
+                    </td>
+                    <td className="py-2 px-3 text-slate-300 whitespace-nowrap">{log.customer_name}</td>
+                    <td className="py-2 px-3 whitespace-nowrap">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          AUDIT_BADGE[log.event_type] || 'bg-slate-700 text-slate-300 border-slate-600'
+                        }`}
+                      >
+                        {log.event_type}
+                      </span>
+                    </td>
+                    <td className="py-2 px-3 text-slate-400 whitespace-nowrap">
+                      {log.old_status ? `${log.old_status} → ${log.new_status}` : log.new_status || '—'}
+                    </td>
+                    <td className="py-2 px-3 text-right font-semibold text-slate-200 whitespace-nowrap">
+                      {log.amount_change !== null && log.amount_change !== undefined
+                        ? formatCurrency(log.amount_change)
+                        : '—'}
+                    </td>
+                    <td className="py-2 px-3 text-slate-400 max-w-xs truncate" title={log.details || ''}>
+                      {log.details}
+                    </td>
+                  </tr>
+                ))}
+                {filteredAuditLogs.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="py-6 text-center text-slate-500">
+                      No matching audit events found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

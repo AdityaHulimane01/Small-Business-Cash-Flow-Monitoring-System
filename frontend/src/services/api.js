@@ -34,4 +34,13 @@ export const api = {
   getTopParties: (limit = 8) => fetchJson(`/api/analytics/top-parties?limit=${limit}`),
   getArRiskMatrix: () => fetchJson('/api/analytics/ar-risk-matrix'),
   getPipelineQuality: () => fetchJson('/api/analytics/pipeline-quality'),
+  getAuditTrail: (params = {}) => {
+    const sp = new URLSearchParams();
+    if (params.event_type) sp.set('event_type', params.event_type);
+    if (params.search) sp.set('search', params.search);
+    if (params.limit) sp.set('limit', params.limit);
+    return fetchJson(`/api/analytics/audit-trail?${sp.toString()}`);
+  },
+  getOverdueItems: () => fetchJson('/api/analytics/overdue-items'),
+  getEntityMappings: () => fetchJson('/api/analytics/entity-mappings'),
 };

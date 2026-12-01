@@ -223,3 +223,64 @@ class PipelineQualityOut(BaseModel):
     duplicates_caught: int
     resolution_breakdown: List[ResolutionMethodItem]
     confidence_histogram: List[ConfidenceBucketItem]
+
+class AuditEventCountItem(BaseModel):
+    event_type: str
+    count: int
+
+class AuditTrailRecordOut(BaseModel):
+    id: int
+    invoice_id: int
+    invoice_number: str
+    customer_name: str
+    is_duplicate: bool
+    event_type: str
+    action_by: str
+    old_status: Optional[str] = None
+    new_status: Optional[str] = None
+    amount_change: Optional[Decimal] = None
+    details: Optional[str] = None
+    timestamp: datetime
+
+class AuditTrailAnalyticsOut(BaseModel):
+    total_events: int
+    event_summary: List[AuditEventCountItem]
+    logs: List[AuditTrailRecordOut]
+
+class OverdueReceivableItem(BaseModel):
+    invoice_id: int
+    invoice_number: str
+    customer_name: str
+    issue_date: date
+    due_date: date
+    total_amount: Decimal
+    paid_amount: Decimal
+    balance_due: Decimal
+    days_overdue: int
+    aging_bucket: str
+
+class OverduePayableItem(BaseModel):
+    bill_id: int
+    bill_number: str
+    vendor_name: str
+    category: str
+    issue_date: date
+    due_date: date
+    total_amount: Decimal
+    paid_amount: Decimal
+    balance_due: Decimal
+    days_overdue: int
+    aging_bucket: str
+
+class OverdueItemsOut(BaseModel):
+    overdue_receivables: List[OverdueReceivableItem]
+    overdue_payables: List[OverduePayableItem]
+
+class EntityMappingOut(BaseModel):
+    id: int
+    raw_name: str
+    canonical_name: str
+    entity_type: str
+    match_method: str
+    confidence_score: float
+    source_file: Optional[str] = None

@@ -22,6 +22,13 @@ from schemas import (
     ResolutionMethodItem,
     ConfidenceBucketItem,
     PipelineQualityOut,
+    AuditEventCountItem,
+    AuditTrailRecordOut,
+    AuditTrailAnalyticsOut,
+    OverdueReceivableItem,
+    OverduePayableItem,
+    OverdueItemsOut,
+    EntityMappingOut,
 )
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics & KPIs"])
@@ -395,3 +402,169 @@ def get_pipeline_quality(db: Session = Depends(get_db)):
             for r in conf_rows
         ],
     )
+
+@router.get("/audit-trail", response_model=AuditTrailAnalyticsOut)
+def get_audit_trail_analytics(
+    event_type: str = None,
+    search: str = None,
+    limit: int = 100,
+    db: Session = Depends(get_db)
+):
+    """
+    Provides invoice-level audit trail telemetry and searchable event history
+    (CREATED, PAYMENT_APPLIED, DUPLICATE_FLAGGED, STATUS_CHANGED).
+    """
+    summary_rows = db.execute(text("""
+        SELECT event_type, COUNT(*) AS cnt
+        FROM invoice_audit_logs
+        GROUP BY event_type
+        ORDER BY cnt DESC;
+    """)).fetchall()
+
+    total_events = sum(r[1] for r in summary_rows)
+
+    query_sql = """
+        SELECT
+            a.id,
+            a.invoice_id,
+            i.invoice_number,
+            p.name AS customer_name,
+            i.is_duplicate,
+            a.event_type,
+            a.action_by,
+            a.old_status,
+            a.new_status,
+            a.amount_change,
+            a.details,
+            a.timestamp
+        FROM invoice_audit_logs a
+        JOIN invoices i ON a.invoice_id = i.id
+        JOIN parties p ON i.party_id = p.id
+        WHERE 1=1
+    """
+    params: Dict[str, Any] = {"limit": limit}
+
+    if event_type and event_type != "ALL":
+        query_sql += " AND a.event_type = :event_type"
+        params["event_type"] = event_type
+
+    if search and search.strip():
+        query_sql += " AND (i.invoice_number ILIKE :search OR p.name ILIKE :search OR a.details ILIKE :search)"
+        params["search"] = f"%{search.strip()}%"
+
+    query_sql += " ORDER BY a.timestamp DESC, a.id DESC LIMIT :limit;"
+    rows = db.execute(text(query_sql), params).fetchall()
+
+    return AuditTrailAnalyticsOut(
+        total_events=total_events,
+        event_summary=[AuditEventCountItem(event_type=r[0], count=r[1]) for r in summary_rows],
+        logs=[
+            AuditTrailRecordOut(
+                id=r[0],
+                invoice_id=r[1],
+                invoice_number=r[2],
+                customer_name=r[3],
+                is_duplicate=bool(r[4]),
+                event_type=r[5],
+                action_by=r[6],
+                old_status=r[7],
+                new_status=r[8],
+                amount_change=Decimal(str(r[9])) if r[9] is not None else None,
+                details=r[10],
+                timestamp=r[11],
+            )
+            for r in rows
+        ],
+    )
+
+@router.get("/overdue-items", response_model=OverdueItemsOut)
+def get_overdue_items(db: Session = Depends(get_db)):
+    """
+    Identifies all overdue receivables (customer invoices) and overdue payables (supplier bills).
+    """
+    ar_rows = db.execute(text("""
+        SELECT
+            invoice_id, invoice_number, customer_name, issue_date, due_date,
+            total_amount, paid_amount, balance_due, days_overdue, aging_bucket
+        FROM view_ar_aging
+        WHERE balance_due > 0 AND days_overdue > 0
+        ORDER BY days_overdue DESC, balance_due DESC;
+    """)).fetchall()
+
+    ap_rows = db.execute(text("""
+        SELECT
+            bill_id, bill_number, vendor_name, category, issue_date, due_date,
+            total_amount, paid_amount, balance_due, days_overdue, aging_bucket
+        FROM view_ap_aging
+        WHERE balance_due > 0 AND days_overdue > 0
+        ORDER BY days_overdue DESC, balance_due DESC;
+    """)).fetchall()
+
+    return OverdueItemsOut(
+        overdue_receivables=[
+            OverdueReceivableItem(
+                invoice_id=r[0],
+                invoice_number=r[1],
+                customer_name=r[2],
+                issue_date=r[3],
+                due_date=r[4],
+                total_amount=Decimal(str(r[5])),
+                paid_amount=Decimal(str(r[6])),
+                balance_due=Decimal(str(r[7])),
+                days_overdue=int(r[8]),
+                aging_bucket=r[9],
+            )
+            for r in ar_rows
+        ],
+        overdue_payables=[
+            OverduePayableItem(
+                bill_id=r[0],
+                bill_number=r[1],
+                vendor_name=r[2],
+                category=r[3] or "OPERATIONS",
+                issue_date=r[4],
+                due_date=r[5],
+                total_amount=Decimal(str(r[6])),
+                paid_amount=Decimal(str(r[7])),
+                balance_due=Decimal(str(r[8])),
+                days_overdue=int(r[9]),
+                aging_bucket=r[10],
+            )
+            for r in ap_rows
+        ],
+    )
+
+@router.get("/entity-mappings", response_model=List[EntityMappingOut])
+def get_entity_mappings(db: Session = Depends(get_db)):
+    """
+    Lists raw customer/vendor reference strings mapped to normalized canonical parties.
+    """
+    rows = db.execute(text("""
+        SELECT
+            a.id,
+            a.raw_name,
+            p.name AS canonical_name,
+            p.entity_type,
+            a.match_method,
+            a.confidence_score,
+            a.source_file
+        FROM entity_aliases a
+        JOIN parties p ON a.party_id = p.id
+        ORDER BY
+            CASE WHEN a.match_method = 'FUZZY' THEN 0 ELSE 1 END,
+            a.confidence_score ASC,
+            p.name ASC;
+    """)).fetchall()
+
+    return [
+        EntityMappingOut(
+            id=r[0],
+            raw_name=r[1],
+            canonical_name=r[2],
+            entity_type=r[3],
+            match_method=r[4],
+            confidence_score=round(float(r[5]) * 100, 1),
+            source_file=r[6],
+        )
+        for r in rows
+    ]
